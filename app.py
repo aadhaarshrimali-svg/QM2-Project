@@ -115,6 +115,12 @@ _STYLE = """
 .empty-card--02 { border-top: 3px solid var(--saffron); background: #fff9ea; }
 .empty-card--03 { border-top: 3px solid #77aaa3; background: #edf5f3; }
 .empty-number { display: inline-block; color: var(--clay); font: 700 .68rem/1 system-ui, sans-serif; letter-spacing: .1em; background: #fae9df; padding: .35rem .48rem; border-radius: 7px; }
+.step-icon { display: block; width: 46px; height: 34px; margin: .65rem 0 .1rem; overflow: visible; }
+.step-icon path, .step-icon rect, .step-icon circle, .step-icon line, .step-icon polyline { vector-effect: non-scaling-stroke; }
+.step-icon .icon-stroke { fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.step-icon .icon-fill { fill: #e5bd66; stroke: var(--green); stroke-width: 1.4; }
+.step-icon--02 .icon-fill { fill: #d47c57; }
+.step-icon--03 .icon-fill { fill: #77aaa3; }
 .empty-title { color: var(--ink); font: 400 1.12rem/1.3 Georgia, serif; margin: .5rem 0 .25rem; }
 .empty-copy { color: var(--muted); font: 400 .82rem/1.55 system-ui, sans-serif; margin: 0; }
 .network-card {
@@ -133,7 +139,20 @@ _STYLE = """
 .network-art .route-line { fill: none; stroke: #255b49; stroke-width: 3.5; stroke-dasharray: 7 7; stroke-linecap: round; animation: route-drift 20s linear infinite; }
 .network-art .customer { fill: #e4b65b; stroke: white; stroke-width: 3; }
 .network-art .hub { fill: #d47c57; stroke: white; stroke-width: 3; }
-.network-art .van { fill: #255b49; stroke: white; stroke-width: 2; }
+.network-art .cab-body { fill: #e4b65b; stroke: white; stroke-width: 2; }
+.network-art .cab-window { fill: #f8f4e8; }
+.network-art .cab-wheel { fill: #34443b; stroke: white; stroke-width: 1.5; }
+.network-art .cab-sign { fill: #d47c57; stroke: white; stroke-width: 1.5; }
+.network-art .cab-word { fill: white; font: 700 5px system-ui, sans-serif; letter-spacing: .4px; }
+.scenario-control { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 1rem 1.2rem; box-shadow: 0 8px 22px rgba(28,48,43,.035); }
+.scenario-readout { display: flex; align-items: center; gap: .9rem; min-height: 86px; }
+.scenario-car { width: 92px; min-width: 92px; height: auto; }
+.scenario-readout-copy { min-width: 0; }
+.scenario-readout-label { color: var(--muted); font: 650 .64rem/1.3 system-ui,sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.scenario-readout-value { color: var(--ink); font: 400 1.65rem/1.1 Georgia,serif; margin-top: .2rem; }
+.scenario-readout-foot { color: var(--muted); font: 400 .73rem/1.4 system-ui,sans-serif; margin-top: .28rem; }
+.capacity-track { height: 5px; margin-top: .7rem; border-radius: 99px; background: #e5ebe5; overflow: hidden; }
+.capacity-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#77aaa3,#255b49,#e4b65b); transition: width .2s ease; }
 
 div[data-testid="stFileUploaderDropzone"] {
   background: #fbfcfa; border: 1px dashed #9fb4a3; border-radius: 14px; min-height: 105px;
@@ -383,7 +402,7 @@ with guide_col:
 if uploaded is None:
     _section_heading("02 / WORKFLOW", "A clear path from file to fleet", "The benchmark stays separate from any capacity scenario you choose to explore.")
     empty_cols = st.columns(3, gap="medium")
-    for col, number, title, copy in zip(
+    for col, number, title, copy, icon in zip(
         empty_cols,
         ("01", "02", "03"),
         ("Upload", "Optimize", "Review"),
@@ -392,21 +411,26 @@ if uploaded is None:
             "Build routes under original capacity and benchmark rules.",
             "Inspect the map, vehicle sequence, distance, and load.",
         ),
+        (
+            '<svg class="step-icon step-icon--01" viewBox="0 0 48 36" aria-hidden="true"><path class="icon-stroke" d="M24 32s12-11 12-19a12 12 0 1 0-24 0c0 8 12 19 12 19z"/><circle class="icon-fill" cx="24" cy="13" r="4"/><path class="icon-stroke" d="M38 28h7m-3.5-3.5v7"/></svg>',
+            '<svg class="step-icon step-icon--02" viewBox="0 0 48 36" aria-hidden="true"><path class="icon-stroke" d="M5 23h3l3-9h24l5 9h3v8h-5m-28 0H8v-8m5 8h21"/><path class="icon-fill" d="M14 15h8v7H12zm10 0h8l4 7H24z"/><circle class="icon-stroke" cx="14" cy="30" r="3"/><circle class="icon-stroke" cx="35" cy="30" r="3"/><rect x="19" y="9" width="10" height="5" rx="2" fill="#e4b65b" stroke="#255b49" stroke-width="1.4"/><path class="icon-stroke" d="M11 25h26"/></svg>',
+            '<svg class="step-icon step-icon--03" viewBox="0 0 48 36" aria-hidden="true"><path class="icon-stroke" d="M6 29h36M10 24l8-8 7 5 12-12"/><circle class="icon-fill" cx="10" cy="24" r="3"/><circle class="icon-fill" cx="18" cy="16" r="3"/><circle class="icon-fill" cx="25" cy="21" r="3"/><circle class="icon-fill" cx="37" cy="9" r="3"/><path class="icon-stroke" d="M31 9h6V3"/></svg>',
+        ),
     ):
         with col:
             st.html(
-                f'<article class="empty-card empty-card--{number}"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
+                f'<article class="empty-card empty-card--{number}"><span class="empty-number">{number}</span>{icon}<h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
             )
     st.html(
         '''
-        <section class="network-card" aria-label="Illustration of a delivery route through a customer network">
+        <section class="network-card" aria-label="Illustration of a taxi route through a customer network">
           <div class="network-copy">
             <span class="brief-label">From depot to doorstep</span>
             <h3>Every stop, in its place.</h3>
             <p>A small view of the planning challenge: connect every customer, respect vehicle capacity, and bring each route home.</p>
           </div>
           <svg class="network-art" viewBox="0 0 600 190" role="img" aria-labelledby="network-title">
-            <title id="network-title">Illustrative neighborhood map with depot, customer stops, and a delivery route</title>
+            <title id="network-title">Illustrative cab route through a neighborhood, connecting its depot and passengers</title>
             <path class="street" d="M24 34H560M24 96H560M24 158H560M78 14V178M198 14V178M318 14V178M438 14V178M540 14V178" />
             <rect class="block" x="96" y="48" width="80" height="34" rx="9"/><rect class="block" x="217" y="109" width="80" height="34" rx="9"/>
             <rect class="block" x="337" y="48" width="80" height="34" rx="9"/><rect class="block" x="457" y="109" width="62" height="34" rx="9"/>
@@ -415,7 +439,13 @@ if uploaded is None:
             <circle class="hub" cx="48" cy="96" r="10"/><circle class="customer" cx="178" cy="34" r="7"/>
             <circle class="customer" cx="298" cy="96" r="7"/><circle class="customer" cx="418" cy="158" r="7"/>
             <circle class="hub" cx="550" cy="96" r="10"/>
-            <g class="van" transform="translate(325 122)"><rect x="0" y="0" width="28" height="17" rx="4"/><path d="M28 5h9l7 7v5H28z"/><circle cx="10" cy="19" r="3" fill="#d47c57"/><circle cx="35" cy="19" r="3" fill="#d47c57"/></g>
+            <g transform="translate(325 122)" aria-hidden="true">
+              <rect class="cab-body" x="0" y="5" width="29" height="15" rx="5"/><path class="cab-body" d="M6 5l5-7h12l6 7z"/>
+              <path class="cab-window" d="M12 0h8l4 5H9z"/><rect x="2" y="11" width="26" height="3" fill="#fffefa"/>
+              <path d="M4 11h4v3H4zm8 0h4v3h-4zm8 0h4v3h-4z" fill="#34443b"/>
+              <rect class="cab-sign" x="12" y="-8" width="11" height="6" rx="2"/><text class="cab-word" x="17.5" y="-3.5" text-anchor="middle">CAB</text>
+              <circle class="cab-wheel" cx="8" cy="20" r="3.2"/><circle class="cab-wheel" cx="24" cy="20" r="3.2"/>
+            </g>
           </svg>
         </section>
         '''.strip()
@@ -478,9 +508,41 @@ with benchmark_tab:
 
 with scenario_tab:
     _section_heading("SCENARIO / CAPACITY", "Explore a different operating condition", "Scenario results are kept separate from the default benchmark.")
-    capacity_percent = st.slider("Vehicle capacity relative to input", 50, 150, 90, 5, key="scenario_capacity_percent")
+    control_col, cab_col = st.columns([1.15, .85], gap="medium")
+    with control_col:
+        with st.container(key="scenario-control"):
+            capacity_percent = st.slider("Vehicle capacity relative to input", 50, 150, 90, 5, key="scenario_capacity_percent")
+            st.caption("Slide to explore a lighter or heavier operating day. The benchmark remains unchanged.")
     scenario_capacity = max(1, round(instance.capacity * capacity_percent / 100))
-    st.write(f"Scenario capacity: **{scenario_capacity}** (input benchmark capacity: {instance.capacity})")
+    with cab_col:
+        meter_width = min(100, max(0, capacity_percent / 150 * 100))
+        st.html(
+            f'''
+            <aside class="scenario-control" aria-label="Live cab capacity scenario preview">
+              <div class="scenario-readout">
+                <svg class="scenario-car" viewBox="0 0 120 68" role="img" aria-label="Illustrated yellow city cab">
+                  <ellipse cx="59" cy="56" rx="52" ry="5" fill="rgba(28,48,43,.10)"/>
+                  <path d="M13 43l6-16c2-5 6-8 12-8h48c7 0 12 3 16 9l8 15 6 4v10H10V47z" fill="#e4b65b" stroke="#255b49" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M35 23h17v15H29l5-12zM56 23h20c5 0 9 2 12 7l4 8H56z" fill="#f8f4e8" stroke="#255b49" stroke-width="1.6" stroke-linejoin="round"/>
+                  <rect x="50" y="12" width="22" height="10" rx="3" fill="#d47c57" stroke="#fffefa" stroke-width="2"/>
+                  <text x="61" y="19" text-anchor="middle" fill="white" font-family="system-ui,sans-serif" font-size="6" font-weight="700" letter-spacing=".5">CITY CAB</text>
+                  <path d="M14 43h92" stroke="#fffefa" stroke-width="4"/><path d="M19 43h13m6 0h13m6 0h13m6 0h13m6 0h10" stroke="#34443b" stroke-width="4"/>
+                  <circle cx="30" cy="55" r="8" fill="#34443b" stroke="#fffefa" stroke-width="2"/><circle cx="89" cy="55" r="8" fill="#34443b" stroke="#fffefa" stroke-width="2"/>
+                  <circle cx="30" cy="55" r="2.5" fill="#d9e1da"/><circle cx="89" cy="55" r="2.5" fill="#d9e1da"/>
+                </svg>
+                <div class="scenario-readout-copy">
+                  <div class="scenario-readout-label">Dispatch preview</div>
+                  <div class="scenario-readout-value">{capacity_percent}%</div>
+                  <div class="scenario-readout-foot">Capacity · {scenario_capacity} units per cab</div>
+                </div>
+              </div>
+              <div class="capacity-track" role="img" aria-label="Capacity setting {capacity_percent} percent of the allowed scenario range">
+                <div class="capacity-fill" style="width:{meter_width:.1f}%"></div>
+              </div>
+              <p class="privacy-note">Input benchmark capacity: {instance.capacity} units</p>
+            </aside>
+            '''.strip()
+        )
     if st.button("Optimize scenario", key="run_scenario"):
         try:
             result, report = solve_and_validate(scenario_capacity)
