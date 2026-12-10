@@ -224,7 +224,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
-st.markdown(_STYLE, unsafe_allow_html=True)
+st.html(_STYLE)
 st.markdown(
     '''
     <header class="masthead" aria-label="Route Desk">
