@@ -1,0 +1,48 @@
+# Instructor inputs and benchmark datasets
+*.vrp
+*.tsp
+*.dat
+/data/
+/datasets/
+/inputs/
+NOTE.md
+PROBLEM_STATEMENT.md
+MANDATORY_PROJECT_REQUIREMENTS.md
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+ENV/
+.tox/
+.nox/
+.conda/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Local configuration, credentials, and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+credentials*
+*credentials*
+*.pem
+*.key
+
+# Temporary files, logs, and test outputs
+*.tmp
+*.temp
+*~
+*.log
+logs/
+test-results/
+test-results.xml
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+
+# Operating system files
+.DS_Store
