@@ -84,6 +84,8 @@ _STYLE = """
 .route-graphic .stop { fill: #e5bd66; }
 .route-graphic .depot { fill: #f08a67; }
 .brief-foot { color: #d7e7de; font: 500 .75rem/1.5 system-ui, sans-serif; }
+.route-graphic path { animation: route-drift 18s linear infinite; }
+@keyframes route-drift { to { stroke-dashoffset: -90; } }
 
 .section-heading { display: flex; align-items: baseline; gap: .75rem; margin: 2.5rem 0 1rem; }
 .section-index { color: var(--clay); white-space: nowrap; }
@@ -115,6 +117,23 @@ _STYLE = """
 .empty-number { display: inline-block; color: var(--clay); font: 700 .68rem/1 system-ui, sans-serif; letter-spacing: .1em; background: #fae9df; padding: .35rem .48rem; border-radius: 7px; }
 .empty-title { color: var(--ink); font: 400 1.12rem/1.3 Georgia, serif; margin: .5rem 0 .25rem; }
 .empty-copy { color: var(--muted); font: 400 .82rem/1.55 system-ui, sans-serif; margin: 0; }
+.network-card {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.5fr);
+  align-items: center; gap: 1.5rem; margin-top: 1.35rem; padding: 1.1rem 1.5rem;
+  border: 1px solid #d9e4dd; border-radius: 20px; background: linear-gradient(110deg, #e8f1eb 0%, #f5f4ec 54%, #f7eee5 100%);
+}
+.network-copy { position: relative; z-index: 1; }
+.network-copy .brief-label { color: var(--green); }
+.network-copy h3 { color: var(--ink); font: 400 1.35rem/1.2 Georgia, serif; margin: .45rem 0; }
+.network-copy p { color: var(--muted); font: 400 .82rem/1.55 system-ui, sans-serif; margin: 0; max-width: 310px; }
+.network-art { display: block; width: 100%; max-height: 190px; }
+.network-art .block { fill: rgba(255,255,255,.67); stroke: #d4dfd6; stroke-width: 1; }
+.network-art .street { fill: none; stroke: #d2dcd3; stroke-width: 13; stroke-linecap: round; }
+.network-art .route-shadow { fill: none; stroke: rgba(37,91,73,.12); stroke-width: 8; stroke-linecap: round; }
+.network-art .route-line { fill: none; stroke: #255b49; stroke-width: 3.5; stroke-dasharray: 7 7; stroke-linecap: round; animation: route-drift 20s linear infinite; }
+.network-art .customer { fill: #e4b65b; stroke: white; stroke-width: 3; }
+.network-art .hub { fill: #d47c57; stroke: white; stroke-width: 3; }
+.network-art .van { fill: #255b49; stroke: white; stroke-width: 2; }
 
 div[data-testid="stFileUploaderDropzone"] {
   background: #fbfcfa; border: 1px dashed #9fb4a3; border-radius: 14px; min-height: 105px;
@@ -145,11 +164,15 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3
 div[data-testid="stAlert"] { border-radius: 13px; }
 div[data-testid="stAlert"][kind="success"] { background: #e5f1e8; border-color: #c7dfcd; }
 div[data-testid="stPlotlyChart"], div[data-testid="stDataFrame"] { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+div[data-testid="stSelectbox"] > label { color: var(--muted); font-size: .78rem; font-weight: 650; letter-spacing: .04em; }
+div[data-testid="stSelectbox"] > div > div { border-radius: 12px; border-color: var(--line); background: var(--surface); }
 
 @media (max-width: 850px) {
   .main .block-container { padding: 1rem 1.2rem 3rem; }
   .hero { grid-template-columns: 1fr; gap: 1.5rem; padding-bottom: 2rem; }
   .hero-brief { max-width: 600px; }
+  .network-card { grid-template-columns: 1fr; gap: .4rem; }
+  .network-art { max-height: 150px; }
 }
 @media (max-width: 560px) {
   .main .block-container { padding: .75rem .85rem 2rem; }
@@ -191,9 +214,20 @@ def _render_solution(instance, result, report: ValidationReport, label: str) -> 
     metrics[3].metric("Best found at", f"{result.best_found_seconds:.2f} s")
     metrics[4].metric("Capacity", result.capacity)
 
+    route_options = ["All routes", *[f"Route {index}" for index in range(1, len(result.routes) + 1)]]
+    route_focus = st.selectbox(
+        "Map focus",
+        route_options,
+        key=f"{label.lower()}_route_focus",
+        help="Focus the map on one vehicle route. Choose All routes to restore the complete plan.",
+    )
+    focused_route = None if route_focus == "All routes" else int(route_focus.split()[-1])
+
     figure = go.Figure()
     colors = ["#255b49", "#d47c57", "#526f91", "#8472a0", "#d2a546", "#3f8580", "#bd6d7b", "#7d9366"]
     for route_no, route in enumerate(result.routes, 1):
+        if focused_route is not None and route_no != focused_route:
+            continue
         color = colors[(route_no - 1) % len(colors)]
         xs = [instance.coordinates[node][0] for node in route]
         ys = [instance.coordinates[node][1] for node in route]
@@ -220,23 +254,52 @@ def _render_solution(instance, result, report: ValidationReport, label: str) -> 
         )
     )
     figure.update_layout(
-        title=f"{label} route map",
+        title=f"{label} route map · {route_focus.lower()}",
         xaxis_title="X coordinate",
         yaxis_title="Y coordinate",
         legend_title="Vehicle routes",
-        height=540,
+        height=500,
         margin={"l": 28, "r": 22, "t": 48, "b": 28},
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
+        paper_bgcolor="#fffefa",
+        plot_bgcolor="#fffefa",
         font={"family": "Inter, system-ui, sans-serif", "color": "#34443b", "size": 12},
         hoverlabel={"bgcolor": "#1e2b25", "font": {"color": "#ffffff"}},
+        hovermode="closest",
         legend={"orientation": "h", "y": -0.16, "x": 0, "bgcolor": "rgba(255,255,255,0)"},
     )
     figure.update_xaxes(showgrid=True, gridcolor="#edf0ec", zeroline=False, title_font={"size": 11})
     figure.update_yaxes(showgrid=True, gridcolor="#edf0ec", zeroline=False, scaleanchor="x", scaleratio=1, title_font={"size": 11})
     st.plotly_chart(figure, width="stretch")
 
-    _section_heading("04 / FLEET", "Vehicle detail", "Visit sequence and utilization for every route.")
+    _section_heading("04 / FLEET", "Capacity across the fleet", "Compare each vehicle’s load with its available capacity.")
+    utilizations = [metric.capacity_utilization * 100 for metric in report.route_metrics]
+    route_names = [f"Vehicle {index}" for index in range(1, len(report.route_metrics) + 1)]
+    loads = [metric.load for metric in report.route_metrics]
+    fill_colors = ["#255b49" if value < 75 else "#d2a546" if value < 90 else "#d47c57" for value in utilizations]
+    loading_chart = go.Figure(
+        go.Bar(
+            x=route_names,
+            y=utilizations,
+            customdata=loads,
+            marker={"color": fill_colors, "line": {"color": "#fffefa", "width": 1}},
+            hovertemplate="%{x}<br>Capacity used: %{y:.1f}%<br>Load: %{customdata}<extra></extra>",
+        )
+    )
+    loading_chart.add_hline(y=100, line_color="#bd6d7b", line_dash="dot", annotation_text="Capacity limit", annotation_position="top left")
+    loading_chart.update_layout(
+        height=300,
+        margin={"l": 24, "r": 28, "t": 36, "b": 48},
+        paper_bgcolor="#fffefa",
+        plot_bgcolor="#fffefa",
+        font={"family": "Inter, system-ui, sans-serif", "color": "#34443b", "size": 11},
+        showlegend=False,
+        hoverlabel={"bgcolor": "#1e2b25", "font": {"color": "#ffffff"}},
+    )
+    loading_chart.update_xaxes(showgrid=False, tickangle=-35)
+    loading_chart.update_yaxes(range=[0, 112], ticksuffix="%", showgrid=True, gridcolor="#edf0ec", zeroline=False, title="Capacity used")
+    st.plotly_chart(loading_chart, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+
+    _section_heading("05 / FLEET", "Vehicle detail", "Visit sequence and utilization for every route.")
     rows = []
     for index, route_metrics in enumerate(report.route_metrics, 1):
         rows.append(
@@ -334,6 +397,29 @@ if uploaded is None:
             st.html(
                 f'<article class="empty-card empty-card--{number}"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
             )
+    st.html(
+        '''
+        <section class="network-card" aria-label="Illustration of a delivery route through a customer network">
+          <div class="network-copy">
+            <span class="brief-label">From depot to doorstep</span>
+            <h3>Every stop, in its place.</h3>
+            <p>A small view of the planning challenge: connect every customer, respect vehicle capacity, and bring each route home.</p>
+          </div>
+          <svg class="network-art" viewBox="0 0 600 190" role="img" aria-labelledby="network-title">
+            <title id="network-title">Illustrative neighborhood map with depot, customer stops, and a delivery route</title>
+            <path class="street" d="M24 34H560M24 96H560M24 158H560M78 14V178M198 14V178M318 14V178M438 14V178M540 14V178" />
+            <rect class="block" x="96" y="48" width="80" height="34" rx="9"/><rect class="block" x="217" y="109" width="80" height="34" rx="9"/>
+            <rect class="block" x="337" y="48" width="80" height="34" rx="9"/><rect class="block" x="457" y="109" width="62" height="34" rx="9"/>
+            <path class="route-shadow" d="M48 96C106 96 118 34 178 34S247 96 298 96 365 158 418 158 473 96 550 96"/>
+            <path class="route-line" d="M48 96C106 96 118 34 178 34S247 96 298 96 365 158 418 158 473 96 550 96"/>
+            <circle class="hub" cx="48" cy="96" r="10"/><circle class="customer" cx="178" cy="34" r="7"/>
+            <circle class="customer" cx="298" cy="96" r="7"/><circle class="customer" cx="418" cy="158" r="7"/>
+            <circle class="hub" cx="550" cy="96" r="10"/>
+            <g class="van" transform="translate(325 122)"><rect x="0" y="0" width="28" height="17" rx="4"/><path d="M28 5h9l7 7v5H28z"/><circle cx="10" cy="19" r="3" fill="#d47c57"/><circle cx="35" cy="19" r="3" fill="#d47c57"/></g>
+          </svg>
+        </section>
+        '''.strip()
+    )
     st.stop()
 
 payload = uploaded.getvalue()
