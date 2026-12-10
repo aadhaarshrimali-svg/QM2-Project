@@ -141,11 +141,10 @@ div[data-testid="stPlotlyChart"], div[data-testid="stDataFrame"] { background: v
 
 
 def _section_heading(index: str, title: str, description: str) -> None:
-    st.markdown(
+    st.html(
         f'<div class="section-heading"><span class="section-index">{index}</span>'
         f'<h2 class="section-title">{title}</h2></div>'
-        f'<p class="section-description">{description}</p>',
-        unsafe_allow_html=True,
+        f'<p class="section-description">{description}</p>'
     )
 
 
@@ -225,7 +224,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 st.html(_STYLE)
-st.markdown(
+st.html(
     '''
     <header class="masthead" aria-label="Route Desk">
       <div class="brand-lockup">
@@ -249,15 +248,14 @@ st.markdown(
         <span class="brief-foot">Integer EUC_2D · seed 42 · 30-second limit</span>
       </aside>
     </section>
-    '''.strip(),
-    unsafe_allow_html=True,
+    '''.strip()
 )
 
 _section_heading("01 / INPUT", "Start with an instance", "Upload a compatible standard CVRP file to open the planning desk.")
 upload_col, guide_col = st.columns([1.35, 0.85], gap="large")
 with upload_col:
     with st.container(key="upload-panel"):
-        st.markdown('<p class="upload-title">Bring your route data</p><p class="upload-copy">Choose a TSPLIB-style <code>.vrp</code> file. Node IDs, coordinates, demands, depot, and capacity are read from the file.</p>', unsafe_allow_html=True)
+        st.html('<p class="upload-title">Bring your route data</p><p class="upload-copy">Choose a TSPLIB-style <code>.vrp</code> file. Node IDs, coordinates, demands, depot, and capacity are read from the file.</p>')
         uploaded = st.file_uploader(
             "Select a CVRP file",
             type=["vrp"],
@@ -265,7 +263,7 @@ with upload_col:
             help="Your upload is processed in memory in this session and is not saved by the application.",
         )
 with guide_col:
-    st.markdown(
+    st.html(
         '''
         <aside class="guide-panel" aria-label="Benchmark settings">
           <span class="brief-label">Benchmark profile</span>
@@ -274,8 +272,7 @@ with guide_col:
           <div class="guide-row"><span class="guide-key">Search</span><span class="guide-value">Seed 42 · up to 30 sec</span></div>
           <p class="privacy-note">Files are parsed in memory for this session. The application does not write or log their contents.</p>
         </aside>
-        '''.strip(),
-        unsafe_allow_html=True,
+        '''.strip()
     )
 
 if uploaded is None:
@@ -292,9 +289,8 @@ if uploaded is None:
         ),
     ):
         with col:
-            st.markdown(
-                f'<article class="empty-card"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>',
-                unsafe_allow_html=True,
+            st.html(
+                f'<article class="empty-card"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
             )
     st.stop()
 
@@ -333,7 +329,7 @@ def solve_and_validate(capacity: int | None) -> tuple[object, ValidationReport]:
 
 benchmark_tab, scenario_tab = st.tabs(["01  Benchmark", "02  Capacity scenario"])
 with benchmark_tab:
-    st.markdown('<p class="section-description">Original capacity · homogeneous vehicles · unrestricted fleet · total integer distance · seed 42</p>', unsafe_allow_html=True)
+    st.html('<p class="section-description">Original capacity · homogeneous vehicles · unrestricted fleet · total integer distance · seed 42</p>')
     if st.button("Optimize benchmark", type="primary", key="run_benchmark"):
         try:
             result, report = solve_and_validate(None)
