@@ -35,7 +35,7 @@ def _render_solution(instance, result, report: ValidationReport, label: str) -> 
                 line={"color": color, "width": 2},
                 marker={"size": 7},
                 text=[str(node) for node in route],
-                hovertemplate="Route %{fullData.name}<br>Node %{text}<br>(%{x}, %{y})<extra></extra>",
+                hoverinfo="name+text+x+y",
             )
         )
     depot_xy = instance.coordinates[instance.depot]
@@ -44,7 +44,7 @@ def _render_solution(instance, result, report: ValidationReport, label: str) -> 
             x=[depot_xy[0]], y=[depot_xy[1]], mode="markers+text", name="Depot",
             marker={"symbol": "star", "size": 17, "color": "#111827"},
             text=[f"Depot {instance.depot}"], textposition="top center",
-            hovertemplate="Depot %{text}<br>(%{x}, %{y})<extra></extra>",
+            hoverinfo="name+text+x+y",
         )
     )
     figure.update_layout(
