@@ -15,19 +15,26 @@ from validator import ValidationReport, validate_solution
 _STYLE = """
 <style>
 :root {
-  --paper: #f5f5f0;
-  --surface: #ffffff;
-  --ink: #1e2b25;
-  --muted: #69766f;
-  --line: #dce3dc;
-  --green: #315d49;
-  --green-deep: #244a39;
-  --sage: #e9f0e9;
-  --clay: #b87551;
+  --paper: #f4f3ed;
+  --surface: #fffefa;
+  --ink: #1c302b;
+  --muted: #687770;
+  --line: #d9e1da;
+  --green: #255b49;
+  --green-deep: #194535;
+  --sage: #e6f0e9;
+  --clay: #d47c57;
+  --saffron: #e4b65b;
+  --blue: #526f91;
   --radius: 18px;
 }
 
-[data-testid="stAppViewContainer"] { background: var(--paper); color: var(--ink); }
+[data-testid="stAppViewContainer"] {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(37, 91, 73, .075) .7px, transparent .8px);
+  background-size: 28px 28px;
+  color: var(--ink);
+}
 [data-testid="stHeader"] { background: transparent; }
 .main .block-container { max-width: 1320px; padding: 1.2rem 2.5rem 4rem; }
 
@@ -39,6 +46,7 @@ _STYLE = """
 .brand-mark {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
   background: var(--green); color: white; font: 600 1.15rem Georgia, serif;
+  box-shadow: 0 5px 12px rgba(37, 91, 73, .16);
 }
 .brand-copy { display: grid; gap: .1rem; }
 .brand-overline, .masthead-meta, .eyebrow, .section-index, .brief-label, .panel-label {
@@ -60,12 +68,26 @@ _STYLE = """
 }
 .hero h1 em { color: var(--green); font-weight: 400; }
 .hero-deck { color: var(--muted); font: 400 1.04rem/1.7 system-ui, sans-serif; max-width: 600px; margin: 0; }
-.hero-brief { border-left: 2px solid #b9cbbb; padding: .25rem 0 .2rem 1.2rem; margin-bottom: .2rem; }
-.hero-brief p { color: var(--ink); font: 400 1.05rem/1.55 Georgia, serif; margin: .55rem 0 .75rem; }
-.brief-foot { color: var(--muted); font: 500 .78rem/1.5 system-ui, sans-serif; }
+.hero-brief {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 1.35rem 1.45rem 1.2rem;
+  background: var(--green); color: #ffffff; box-shadow: 0 14px 34px rgba(31, 75, 58, .13);
+}
+.hero-brief::after { content: ""; position: absolute; width: 150px; height: 150px; right: -80px; top: -95px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; }
+.brief-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.hero-brief .brief-label { color: #c6ded0; }
+.brief-badge { border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: .27rem .55rem; color: #fff5d9; font: 650 .62rem/1 system-ui, sans-serif; letter-spacing: .08em; }
+.hero-brief p { color: #ffffff; font: 400 1.1rem/1.5 Georgia, serif; margin: .75rem 0 .1rem; }
+.hero-brief p strong { color: #f7d58c; font-weight: 500; }
+.route-graphic { display: block; width: 100%; height: auto; margin: .15rem 0 .15rem; }
+.route-graphic path { fill: none; stroke: #b9d8c8; stroke-width: 2.4; stroke-dasharray: 4 5; stroke-linecap: round; }
+.route-graphic circle { stroke: #255b49; stroke-width: 2; }
+.route-graphic .stop { fill: #e5bd66; }
+.route-graphic .depot { fill: #f08a67; }
+.brief-foot { color: #d7e7de; font: 500 .75rem/1.5 system-ui, sans-serif; }
 
 .section-heading { display: flex; align-items: baseline; gap: .75rem; margin: 2.5rem 0 1rem; }
 .section-index { color: var(--clay); white-space: nowrap; }
+.section-index { background: #f8e9dd; border-radius: 999px; padding: .3rem .55rem; }
 .section-title { color: var(--ink); font: 400 1.75rem/1.2 Georgia, "Iowan Old Style", serif; margin: 0; letter-spacing: -.02em; }
 .section-description { color: var(--muted); font: 400 .91rem/1.55 system-ui, sans-serif; margin: -.45rem 0 1.2rem; }
 .upload-panel, .guide-panel, .empty-card {
@@ -73,18 +95,24 @@ _STYLE = """
   padding: 1.35rem 1.5rem; min-height: 100%;
 }
 .st-key-upload-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.35rem; }
+.st-key-upload-panel { border-top: 3px solid var(--green); box-shadow: 0 10px 26px rgba(28, 48, 43, .045); }
 .st-key-upload-panel [data-testid="stVerticalBlock"] { gap: .55rem; }
 .upload-title { color: var(--ink); font: 400 1.4rem/1.25 Georgia, serif; margin: .15rem 0 .35rem; }
 .upload-copy { color: var(--muted); font: 400 .9rem/1.6 system-ui, sans-serif; margin: 0 0 1rem; }
-.guide-panel { background: #eef2eb; border-color: #e2e9e0; }
+.guide-panel { background: #e8f1ed; border-color: #d8e5db; border-radius: var(--radius); padding: 1.35rem 1.5rem; }
+.guide-panel .brief-label { color: var(--green); }
 .guide-row { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #d7e0d6; }
 .guide-row:last-child { border-bottom: 0; }
 .guide-key { color: var(--muted); font: 600 .72rem/1.4 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .guide-value { color: var(--ink); font: 550 .84rem/1.4 system-ui, sans-serif; text-align: right; }
 .privacy-note { color: var(--muted); font: 400 .78rem/1.55 system-ui, sans-serif; margin: .9rem 0 0; }
 .empty-grid { margin-top: 1.1rem; }
-.empty-card { padding: 1.1rem 1.2rem; }
-.empty-number { color: var(--clay); font: 650 .7rem/1 system-ui, sans-serif; letter-spacing: .1em; }
+.empty-card { padding: 1.1rem 1.2rem; min-height: 145px; transition: transform .18s ease, box-shadow .18s ease; }
+.empty-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(28, 48, 43, .08); }
+.empty-card--01 { border-top: 3px solid var(--green); background: #fffefa; }
+.empty-card--02 { border-top: 3px solid var(--saffron); background: #fff9ea; }
+.empty-card--03 { border-top: 3px solid #77aaa3; background: #edf5f3; }
+.empty-number { display: inline-block; color: var(--clay); font: 700 .68rem/1 system-ui, sans-serif; letter-spacing: .1em; background: #fae9df; padding: .35rem .48rem; border-radius: 7px; }
 .empty-title { color: var(--ink); font: 400 1.12rem/1.3 Georgia, serif; margin: .5rem 0 .25rem; }
 .empty-copy { color: var(--muted); font: 400 .82rem/1.55 system-ui, sans-serif; margin: 0; }
 
@@ -99,17 +127,23 @@ div[data-testid="stMetric"] {
   background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
   padding: 1rem 1.05rem; box-shadow: 0 3px 12px rgba(25, 48, 35, .025);
 }
+div[data-testid="stColumn"]:nth-child(1) div[data-testid="stMetric"] { border-top: 3px solid var(--green); }
+div[data-testid="stColumn"]:nth-child(2) div[data-testid="stMetric"] { border-top: 3px solid var(--clay); }
+div[data-testid="stColumn"]:nth-child(3) div[data-testid="stMetric"] { border-top: 3px solid #77aaa3; }
+div[data-testid="stColumn"]:nth-child(4) div[data-testid="stMetric"] { border-top: 3px solid var(--saffron); }
+div[data-testid="stColumn"]:nth-child(5) div[data-testid="stMetric"] { border-top: 3px solid var(--blue); }
 div[data-testid="stMetricLabel"] p { color: var(--muted); font: 650 .68rem/1.35 system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
 div[data-testid="stMetricValue"] { color: var(--ink); font: 550 1.55rem/1.25 system-ui, sans-serif; }
 div[data-testid="stTabs"] button[role="tab"] { color: var(--muted); font-weight: 600; padding: .8rem 1rem; }
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color: var(--green-deep); }
-div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: var(--green); height: 2px; }
+div[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: var(--clay); height: 3px; border-radius: 99px; }
 .stButton button { border-radius: 999px; min-height: 2.85rem; padding: .45rem 1.15rem; font-weight: 650; transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
 .stButton button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(31, 67, 48, .12); }
 .stButton button[kind="primary"] { background: var(--green); border-color: var(--green); }
 .stButton button[kind="primary"]:hover { background: var(--green-deep); border-color: var(--green-deep); }
 button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid #bd805c !important; outline-offset: 3px !important; }
 div[data-testid="stAlert"] { border-radius: 13px; }
+div[data-testid="stAlert"][kind="success"] { background: #e5f1e8; border-color: #c7dfcd; }
 div[data-testid="stPlotlyChart"], div[data-testid="stDataFrame"] { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 
 @media (max-width: 850px) {
@@ -158,7 +192,7 @@ def _render_solution(instance, result, report: ValidationReport, label: str) -> 
     metrics[4].metric("Capacity", result.capacity)
 
     figure = go.Figure()
-    colors = ["#315d49", "#9a674b", "#5a7281", "#75657e", "#71896c", "#ad873e", "#4f706d", "#a76e67"]
+    colors = ["#255b49", "#d47c57", "#526f91", "#8472a0", "#d2a546", "#3f8580", "#bd6d7b", "#7d9366"]
     for route_no, route in enumerate(result.routes, 1):
         color = colors[(route_no - 1) % len(colors)]
         xs = [instance.coordinates[node][0] for node in route]
@@ -243,8 +277,16 @@ st.html(
         <p class="hero-deck">Build practical delivery plans from your own instance. Compare route distance, fleet use, and load with feasibility checked against the original data.</p>
       </div>
       <aside class="hero-brief" aria-label="Benchmark objective">
-        <span class="brief-label">The benchmark</span>
+        <div class="brief-top"><span class="brief-label">The benchmark</span><span class="brief-badge">PROFILE 01</span></div>
         <p>One depot. Every customer.<br><strong>Shortest total distance.</strong></p>
+        <svg class="route-graphic" viewBox="0 0 300 78" aria-hidden="true">
+          <path d="M18 53 C48 17 69 17 96 39 S142 67 166 34 S219 14 244 43 S270 62 286 25" />
+          <circle class="depot" cx="18" cy="53" r="7" />
+          <circle class="stop" cx="96" cy="39" r="5" />
+          <circle class="stop" cx="166" cy="34" r="5" />
+          <circle class="stop" cx="244" cy="43" r="5" />
+          <circle class="depot" cx="286" cy="25" r="7" />
+        </svg>
         <span class="brief-foot">Integer EUC_2D · seed 42 · 30-second limit</span>
       </aside>
     </section>
@@ -290,7 +332,7 @@ if uploaded is None:
     ):
         with col:
             st.html(
-                f'<article class="empty-card"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
+                f'<article class="empty-card empty-card--{number}"><span class="empty-number">{number}</span><h3 class="empty-title">{title}</h3><p class="empty-copy">{copy}</p></article>'
             )
     st.stop()
 
